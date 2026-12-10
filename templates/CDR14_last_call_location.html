@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Call Location</title>
+    <link rel="shortcut icon" href="/static/teletalk.png" type="image/x-icon">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header img {
+            max-width: 100px;
+            margin-right: 20px;
+        }
+
+        ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #333;
+            border-radius: 5px;
+        }
+
+        li {
+            float: left;
+        }
+
+        li a {
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+
+        li a:hover:not(.active) {
+            background-color: #71bd44;
+        }
+
+        .active {
+            background-color: #5fae3a;
+        }
+
+        h1 {
+            color: #333;
+            margin: 0;
+        }
+
+        h2 {
+            color: #333;
+            margin: 0 0 10px 0;
+            font-size: 18px;
+        }
+
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        label,
+        legend {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        fieldset {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        input[type="submit"],
+        button[type="submit"] {
+            background-color: #71bd44;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover,
+        button[type="submit"]:hover {
+            background-color: #5fae3a;
+        }
+
+        #download-button {
+            margin-bottom: 10px;
+            padding: 10px 15px;
+            background-color: #71bd44;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #download-button:hover {
+            background-color: #5fae3a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background-color: white;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #71bd44;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #d1ecf1;
+        }
+
+        /* ==== Last Call Location layout: two side-by-side frames ==== */
+        .location-section {
+            margin-top: 10px;
+        }
+
+        .location-columns {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .location-frame {
+            width: 100%;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+<ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/14_column_cdr">14 Column CDR</a></li>
+    <li><a href="/imei_validation">IMEI Validation</a></li>
+    <li><a href="/msisdn_to_imei">MSISDN to IMEI</a></li>
+    <li><a href="/imei_to_msisdn">IMEI to MSISDN</a></li>
+    <li><a href="/lac_cell_cdr">LAC CELL CDR</a></li>
+    <li><a href="/foreign_number_cdr">Foreign Number CDR</a></li>
+    <li><a href="/cgi_msisdn_cdr">CGI MSISDN CDR</a></li>
+    <li><a href="/retailer_location">Retailer Location</a></li>
+    <li><a class="active" href="/last_call_location">Last Call Location</a></li>
+</ul>
+
+<div class="header">
+    <img src="/static/teletalk.png" alt="Logo">
+    <h1>Last Call Location</h1>
+</div>
+
+<form method="POST" action="/last_call_location">
+    <label for="MSISDN">Enter MSISDN (88015XXXXXXXX): </label>
+    <input type="text" id="MSISDN" name="MSISDN" placeholder="Please Enter MSISDN..." required>
+
+    <input type="submit" value="Submit">
+</form>
+<hr>
+
+{% if voice_table or data_table %}
+<div class="location-section">
+    {% if has_result %}
+    <form>
+    <a href="/download_csv">
+    <button type="button" id="download-button">Download CSV</button>
+    </a>
+    </form>
+    {% endif %}
+    <h2>Last Call Location:</h2>
+    <div class="location-columns">
+        <div class="location-frame">
+            <h2>Last Voice Location:</h2>
+            {{ voice_table | safe if voice_table else "<p>No voice location found.</p>" }}
+        </div>
+        <div class="location-frame">
+            <h2>Last Data Location:</h2>
+            {{ data_table | safe if data_table else "<p>No data location found.</p>" }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+</body>
+</html>

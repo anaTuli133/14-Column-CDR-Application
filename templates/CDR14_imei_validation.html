@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMEI Validation</title>
+    <link rel="shortcut icon" href="/static/teletalk.png" type="image/x-icon">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header img {
+            max-width: 100px;
+            margin-right: 20px;
+        }
+
+        ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #333;
+            border-radius: 5px;
+        }
+
+        li {
+            float: left;
+        }
+
+        li a {
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+
+        li a:hover:not(.active) {
+            background-color: #71bd44;
+        }
+
+        .active {
+            background-color: #5fae3a;
+        }
+
+        h1 {
+            color: #333;
+            margin: 0;
+        }
+
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        label,
+        legend {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="datetime-local"],
+        fieldset {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        input[type="submit"],
+        button[type="submit"] {
+            background-color: #71bd44;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover,
+        button[type="submit"]:hover {
+            background-color: #5fae3a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #71bd44;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #d1ecf1;
+        }
+
+        #download-button {
+            margin-top: 10px;
+            padding: 10px 15px;
+            background-color: #71bd44;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #download-button:hover {
+            background-color: #5fae3a;
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body>
+<ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/14_column_cdr">14 Column CDR</a></li>
+    <li><a class="active" href="/imei_validation">IMEI Validation</a></li>
+    <li><a href="/msisdn_to_imei">MSISDN to IMEI</a></li>
+    <li><a href="/imei_to_msisdn">IMEI to MSISDN</a></li>
+    <li><a href="/lac_cell_cdr">LAC CELL CDR</a></li>
+    <li><a href="/foreign_number_cdr">Foreign Number CDR</a></li>
+    <li><a href="/cgi_msisdn_cdr">CGI MSISDN CDR</a></li>
+    <li><a href="/retailer_location">Retailer Location</a></li>
+    <li><a href="/last_call_location">Last Call Location</a></li>
+</ul>
+
+<div class="header">
+    <img src="/static/teletalk.png" alt="Logo">
+    <h1>IMEI Validation</h1>
+</div>
+
+<form method="POST" action="/imei_validation">
+    <label for="IMEI">Enter IMEI: </label>
+    <input type="text" id="IMEI" name="IMEI" required>
+
+    <input type="submit" value="Validate IMEI">
+</form>
+<hr>
+
+{% if table %}
+    <form>
+    <a href="/download_csv">
+    <button type="button" id="download-button">Download CSV</button>
+    </a>
+    </form>
+    {{ table | safe }}
+{% endif %}
+
+</body>
+</html>

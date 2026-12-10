@@ -193,18 +193,36 @@
             margin-bottom: 15px;
         }
 
+
+        /* Batch file upload button */
+        input[type="file"] { display: none; }
+        label[for="msisdn_batch_file"] {
+            display: block;
+            background-color: #71bd44;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            transition: background-color 0.3s;
+        }
+        label[for="msisdn_batch_file"]:hover { background-color: #5fae3a; }
     </style>
 </head>
 <body>
 <ul>
     <li><a href="/">Home</a></li>
     <li><a href="/14_column_cdr">14 Column CDR</a></li>
-    <!-- <li><a href="/msisdn_to_imei">MSISDN to IMEI</a></li>
-    <li><a href="/imei_to_msisdn">IMEI to MSISDN</a></li> -->
+    <li><a href="/imei_validation">IMEI Validation</a></li>
+    <li><a href="/msisdn_to_imei">MSISDN to IMEI</a></li>
+    <li><a href="/imei_to_msisdn">IMEI to MSISDN</a></li>
     <li><a href="/lac_cell_cdr">LAC CELL CDR</a></li>
     <li><a class="active" href="/foreign_number_cdr">Foreign Number CDR</a></li>
     <li><a href="/cgi_msisdn_cdr">CGI MSISDN CDR</a></li>
     <li><a href="/retailer_location">Retailer Location</a></li>
+    <li><a href="/last_call_location">Last Call Location</a></li>
 </ul>
 
 <div class="header">
@@ -212,11 +230,12 @@
     <h1>Foreign Number CDR (B Party Search)</h1>
 </div>
 
-<form method="POST" action="/foreign_number_cdr">
+<form method="POST" action="/foreign_number_cdr" enctype="multipart/form-data">
     <label for="MSISDN">Enter MSISDN:</label>
-    <input type="text" id="MSISDN" name="MSISDN" required placeholder="Enter MSISDN" title="MSISDN">
+    <input type="text" id="MSISDN" name="MSISDN" placeholder="Enter MSISDN" title="MSISDN">
 
-    <button type="button" onclick="alert('Upload batch file feature coming soon')" style="background-color: #71bd44; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; margin-bottom: 15px;">Or Upload MSISDN Batch File (.txt file)</button>
+    <label for="msisdn_batch_file">Or Upload MSISDN Batch File (.txt file)</label>
+    <input type="file" id="msisdn_batch_file" name="msisdn_batch_file" accept=".txt" onchange="showBatchFile()">
 
     <div class="date-time-row">
         <div class="field">
@@ -255,5 +274,14 @@
     {{ table | safe }}
 {% endif %}
 
+<script>
+    function showBatchFile() {
+        var f = document.getElementById('msisdn_batch_file');
+        var label = document.querySelector('label[for="msisdn_batch_file"]');
+        label.textContent = f.files.length > 0
+            ? 'Selected: ' + f.files[0].name + ' (click to change)'
+            : 'Or Upload MSISDN Batch File (.txt file)';
+    }
+</script>
 </body>
 </html>

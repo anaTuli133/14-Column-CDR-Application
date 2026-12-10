@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMEI to MSISDN</title>
+    <link rel="shortcut icon" href="/static/teletalk.png" type="image/x-icon">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header img {
+            max-width: 100px; /* Adjust the size of the logo */
+            margin-right: 20px;
+        }
+
+        ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #333;
+            border-radius: 5px;
+        }
+
+        li {
+        float: left;
+        }
+
+        li a {
+        display: block;
+        color: white;
+        text-align: center;
+        padding: 14px 16px;
+        text-decoration: none;
+        }
+
+        li a:hover:not(.active) {
+        background-color: #71bd44;
+        }
+
+        .active {
+        background-color: #5fae3a;
+        }
+
+        h1 {
+            color: #333;
+            margin: 0; /* Remove default margin */
+        }
+
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        label,
+        legend {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555; /* Lighter color for labels */
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="datetime-local"],
+        fieldset {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            transition: border-color 0.3s;
+            -moz-appearance: none; /* Firefox */
+            -webkit-appearance: none; /* Safari and Chrome */
+            appearance: none; /* Non-prefixed */
+            box-sizing: border-box;
+        }
+
+        /*input[type="number"] {*/
+        /*    !* Hide the number input arrows *!*/
+        /*    background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAAAABAAAAEAAAAAAMrUOoZAAAAQklEQVR42mN0wDJnFj2Q7ZABWJ2YIqL4AAAwDAFxGblQAAAAAAElFTkSuQmCC') no-repeat right;*/
+        /*    background-size: 15px;*/
+        /*    padding-right: 30px; !* Add padding for the icon *!*/
+        /*}*/
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="datetime-local"],
+        fieldset {
+            border-color: #71bd44; /* Highlight border on focus */
+        }
+
+        input[type="submit"],
+        button[type="submit"] {
+            background-color: #71bd44; /* Main button color */
+            color: white; /* Button text color */
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover,
+        button[type="submit"]:hover {
+            background-color: #5fae3a; /* Darker shade on hover */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white; /* Table background color */
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #71bd44; /* Table header color */
+            color: white; /* Header text color */
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9; /* Lighter even row color */
+        }
+
+        tr:hover {
+            background-color: #d1ecf1; /* Highlight row on hover */
+        }
+
+        #download-button {
+            margin-top: 10px;
+            padding: 10px 15px;
+            background-color: #71bd44; /* Button color */
+            color: white; /* Button text color */
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #download-button:hover {
+            background-color: #5fae3a; /* Darker shade on hover */
+        }
+
+        .radio-group {
+            margin-bottom: 15px;
+        }
+
+        .radio-group input {
+            margin-right: 5px;
+        }
+
+        .radio-group label {
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: normal; /* Normal weight for radio labels */
+            color: #555; /* Lighter color for labels */
+        }
+
+        /* Chrome, Safari, Edge, Opera */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Firefox */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body>
+<ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/14_column_cdr">14 Column CDR</a></li>
+    <li><a href="/imei_validation">IMEI Validation</a></li>
+    <li><a href="/msisdn_to_imei">MSISDN to IMEI</a></li>
+    <li><a class="active" href="/imei_to_msisdn">IMEI to MSISDN</a></li>
+    <li><a href="/lac_cell_cdr">LAC CELL CDR</a></li>
+    <li><a href="/foreign_number_cdr">Foreign Number CDR</a></li>
+    <li><a href="/cgi_msisdn_cdr">CGI MSISDN CDR</a></li>
+    <li><a href="/retailer_location">Retailer Location</a></li>
+    <li><a href="/last_call_location">Last Call Location</a></li>
+</ul>
+
+<div class="header">
+    <img src="/static/teletalk.png" alt="Logo"> <!-- Replace with your logo path -->
+    <h1>IMEI to MSISDN</h1>
+</div>
+
+<form method="POST" action="/imei_to_msisdn">
+    <label for="IMEI">Enter IMEI: </label>
+    <input type="number" id="IMEI" name="IMEI" required>
+
+    <input type="submit" value="Submit">
+</form>
+<hr>
+
+{% if table %}
+    <form>
+    <a href="/download_csv">
+    <button type="button" id="download-button">Download CSV</button>
+    </a>
+    </form>
+    {{ table | safe }}
+{% endif %}
+
+</body>
+</html>

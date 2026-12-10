@@ -1,4 +1,4 @@
 @echo off
-cd /d D:\shahidul\CDR14_MSISDNS_CGI_Final
-python CDR14_flask_msisdns.py
+cd /d D:\shahidul\anamika\14 Column CDR app time
+python app.py
 pause
