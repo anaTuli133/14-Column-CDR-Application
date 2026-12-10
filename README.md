@@ -1,169 +1,186 @@
-# Call Detail Portal / Master Portal
+# CDR14 Column App (Time Based) - Call Detail Record Portal
 
-A secure web portal for authorised staff to look up **voice call records, mobile data records, site revenue, SIM activation and deregistration reports, and the active subscriber count**, live from an Oracle Data Warehouse. Sign-in is protected by an **SMS one-time password (OTP)**, and every user sees only the tabs the admin has given them.
+A Flask web app for searching telecom CDR (Call Detail Record) data from an Oracle database. Every search page has a date + time range filter, results are shown in a table, and can be downloaded as CSV.
 
-> Flask + Oracle web portal for authorised users only.
+## Table of Contents
 
----
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Run](#run)
+- [Routes](#routes)
+- [Output Columns](#output-columns)
+- [Usage Notes](#usage-notes)
 
 ## Features
 
-| Tab | What it does |
-|---|---|
-| **Voice** | Outgoing and incoming call records for one or many numbers (up to 500 per search), typed, uploaded (`.txt`, `.csv`, `.xlsx`) or dragged in |
-| **Data** | Mobile data session records (IMSI, RAT type, IMEI, usage, charge, balance) |
-| **Revenue** | Total, voice, data and SMS revenue, month-wise or day-wise, for each site or all sites total. Month-wise all-sites view has an **AVG REV** column |
-| **SIM Activation** | Three reports in one tab: **Chnl-Total**, **Zone (DLR) wise** and **DLR wise** (DLR month-wise shows each month as a column) |
-| **SIM Dereg** | Deregistrations by channel, as a pivot with a TOTAL column and a Total row |
-| **Active Subs** | Live count of subscribers with status Active (result kept for 5 minutes, with a Refresh button) |
-| **Admin** | Add or remove users, choose their tabs, make admins, change the main admin number |
-
-Also included:
-
-- SMS OTP sign-in: 4-digit code, valid for 5 minutes, single use, 3 attempts, resend wait and hourly limit
-- Per-user tab access, checked live on every request (removing a user works immediately)
-- Own calendar that looks the same in every browser (`dd/mm/yyyy`), data available up to yesterday
-- Quick ranges on every tab, including **This month** on the month-wise tabs
-- Result tools: sorting, pagination, filters, summary cards
-- Excel and CSV downloads built on the server, with an info block and a TOTAL row
-- Audit log of sign-ins, searches, uploads, downloads and admin actions, with query timing
-
----
+- **14 Column CDR** - search by MSISDN (A-Party), single number or batch `.txt` upload
+- **Foreign Number CDR** - search by MSISDN (B-Party), single number or batch `.txt` upload
+- **CGI MSISDN CDR** - search by CGI, single or batch `.txt` upload
+- **LAC / CELL CDR** - search by LAC and CELL
+- **MSISDN to IMEI** - find IMEIs used by an MSISDN (single or batch)
+- **IMEI to MSISDN** - find MSISDNs that used an IMEI
+- **IMEI Validation** - validate an IMEI number
+- **Retailer Location** - site ID, site name and address for a retailer number
+- **Last Call Location** - last known call location of an MSISDN
+- Date + time range filter (start date/time and end date/time)
+- Usage type filter (All, MOC & MTC, MOC, MTC, SMSMO & SMSMT, SMSMO, SMSMT)
+- CSV download
 
 ## Screenshots
 
-### Sign-in
+### 14 Column CDR (A Party Search)
 
-<p>
-  <img src="screenshots/01-login.png" alt="Sign-in page" width="48%">
-  <img src="screenshots/02-otp.png" alt="OTP code step" width="48%">
-</p>
+Search by MSISDN (format `88015XXXXXXXX`) or upload a batch `.txt` file. Choose a start/end date and time, then pick a usage type filter.
 
-### Voice
+![14 Column CDR](screenshots/14_column_cdr.png)
 
-![Voice](screenshots/03-voice.png)
+### IMEI Validation
 
-### Data
+Enter an IMEI and validate it.
 
-![Data](screenshots/04-data.png)
+![IMEI Validation](screenshots/imei_validation.png)
 
-### Revenue
+### MSISDN to IMEI
 
-![Revenue](screenshots/05-revenue.png)
+Enter an MSISDN, or upload a batch `.txt` file, to get the IMEI list.
 
-Excel download (all sites total also lists the sites that make up the total):
+![MSISDN to IMEI](screenshots/msisdn_to_imei.png)
 
-![Revenue Excel](screenshots/06-revenue-excel.png)
+### IMEI to MSISDN
 
-### SIM Activation
+Enter an IMEI to find the MSISDNs linked to it.
 
-![Chnl-Total SIM Activation](screenshots/07-sim-activation-chnl-total.png)
+![IMEI to MSISDN](screenshots/imei_to_msisdn.png)
 
-![Zone (DLR) wise SIM Activation](screenshots/08-sim-activation-zone.png)
+### LAC / CELL CDR
 
-### SIM Dereg
+Search CDR by LAC and CELL within a date and time range.
 
-![SIM Dereg](screenshots/09-sim-dereg.png)
+![LAC CELL CDR](screenshots/lac_cell_cdr.png)
 
-### Active Subs
+### Foreign Number CDR (B Party Search)
 
-![Active Subs](screenshots/10-active-subs.png)
+Search by B-Party MSISDN, single or batch upload, within a date and time range.
 
-### Admin
+![Foreign Number CDR](screenshots/foreign_number_cdr.png)
 
-![Admin](screenshots/11-admin.png)
+### CGI MSISDN CDR
 
----
+Search by CGI (single or batch `.txt` upload) with date, time and usage type filters.
 
-## Tech stack
+![CGI MSISDN CDR](screenshots/cgi_msisdn_cdr.png)
 
-- **Backend:** Python 3, Flask
-- **Database:** Oracle (python-oracledb); users stored in SQLite (`users.db`)
-- **SMS:** paramiko (SSH) + curl to an SMS gateway
-- **Excel:** openpyxl
-- **Frontend:** HTML, CSS, plain JavaScript (no external libraries, no internet needed)
+### Retailer Location Card
 
----
+Enter a retailer MSISDN and a date/time range to get the site ID, site name and address.
 
-## Project structure
+![Retailer Location](screenshots/retailer_location.png)
+
+### Last Call Location
+
+Enter an MSISDN to see its last call location.
+
+![Last Call Location](screenshots/last_call_location.png)
+
+## Tech Stack
+
+Python, Flask, Oracle (python-oracledb), Pandas, HTML/CSS/JS
+
+## Project Structure
 
 ```
-app.py               Flask app: sign-in, tab pages, search/download APIs, admin APIs
-config.py            Settings (not in the repo, copy from config.example.py)
-config.example.py    Example settings with placeholders
-utility.py           Voice, Data and Revenue queries, number/Site ID reading, date checks, AVG REV
-reports.py           SIM Activation / SIM Dereg report definitions, pivots, Active Subs
-users.py             Users and tab access (SQLite), tab names, main admin
-otp.py               OTP creation, checking and limits
-sms.py               Sends the OTP SMS
-report_export.py     Excel/CSV for SIM reports
-revenue_export.py    Excel/CSV for Revenue
-templates/           HTML pages (login, search, revenue, report, active, admin)
-static/              JavaScript, CSS and logo
-screenshots/         Pictures used in this README
-requirements.txt     Python packages
+CDR14ColumnAppTime/
+├── app.py                  # Flask routes
+├── CDR14_main.py           # Oracle connections and SQL queries
+├── msisdn_time.bat         # Windows launcher
+├── requirements.txt
+├── .env.example
+├── templates/              # HTML pages (one per search page)
+├── static/                 # Logo and assets
+├── screenshots/            # UI screenshots used in this README
+└── Tests/                  # Connection, database and CDR fetch tests
 ```
 
----
-
-## Getting started
+## Installation
 
 ```bash
-# 1. Install packages
+git clone https://github.com/<your-username>/CDR14ColumnAppTime.git
+cd CDR14ColumnAppTime
+
+python -m venv venv
+venv\Scripts\activate        # Windows
+source venv/bin/activate     # Linux / macOS
+
 pip install -r requirements.txt
+```
 
-# 2. Create your settings file
-cp config.example.py config.py
-#    then edit config.py (database, admin number, SMS gateway)
-#    or set the environment variables listed below
+`requirements.txt`:
 
-# 3. Run
+```
+flask
+oracledb
+pandas
+python-dotenv
+```
+
+## Configuration
+
+Copy `.env.example` to `.env` and fill in your database details:
+
+```env
+DWH_USER=your_user
+DWH_PASSWORD=your_password
+DWH_DSN=host:port/service_name
+
+IMEI_USER=your_user
+IMEI_PASSWORD=your_password
+IMEI_DSN=host:port/service_name
+
+FLASK_PORT=10001
+```
+
+> Never commit your real `.env` file. Keep it in `.gitignore`.
+
+## Run
+
+```bash
 python app.py
 ```
 
-Open **http://localhost:5162** and sign in with an authorised number.
+Open http://localhost:10001 in your browser.
 
-**Testing without SMS:** set `OTP_CONSOLE_MODE = True` in `config.py`. The OTP code is printed in the terminal instead of being sent.
+On Windows you can also double-click `msisdn_time.bat`.
 
-> OTP codes and sessions are kept in the memory of the running process, so run the portal as a **single process**.
+## Routes
 
-### Configuration
+| Route | Description |
+|-------|-------------|
+| `/` or `/14_column_cdr` | 14 Column CDR (A-Party) |
+| `/imei_validation` | IMEI validation |
+| `/msisdn_to_imei` | MSISDN to IMEI |
+| `/imei_to_msisdn` | IMEI to MSISDN |
+| `/lac_cell_cdr` | LAC + CELL based CDR |
+| `/foreign_number_cdr` | Foreign / B-Party CDR |
+| `/cgi_msisdn_cdr` | CGI based CDR |
+| `/retailer_location` | Retailer location |
+| `/last_call_location` | Last call location |
+| `/download_csv` | Download last result as CSV |
 
-All settings are in `config.py`. Passwords can be kept out of the code with environment variables:
+## Output Columns
 
-| Variable | Replaces |
-|---|---|
-| `DB_USER_203`, `DB_PASS_203`, `DB_DSN_203` | Oracle login and address (Voice, Data, Chnl-Total, SIM Dereg) |
-| `DB_USER_202`, `DB_PASS_202`, `DB_DSN_202` | Oracle login and address (Revenue, Zone, DLR, Active Subs) |
-| `SSH_SMS_HOST`, `SSH_SMS_USER`, `SSH_SMS_PASS` | SSH server used to reach the SMS gateway |
-| `SMS_GATEWAY_USER`, `SMS_GATEWAY_PASS` | SMS gateway login |
-| `PORTAL_SECRET` | Session key (set a fixed value so users stay signed in after a restart) |
+```
+START_TIME, PROVIDERNAME, APARTY, BPARTY, CALLDURATION, USAGETYPE,
+NETWORKTYPE, MCCSTARTA, MNCSTARTA, LACSTARTA, CISTARTA, IMEI, IMSIA, ADDRESS
+```
 
-Other useful settings in `config.py`: `ADMIN_NUMBER`, `OTP_LENGTH`, `OTP_TTL_SECONDS`, `OTP_RESEND_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_MAX_SENDS_PER_HOUR`, `SESSION_HOURS`, `MAX_ROWS`, `MAX_NUMBERS`, `MAX_SITES`, `MAX_UPLOAD_MB`.
+## Usage Notes
 
-### Users
-
-The main admin is set in `config.py` (`ADMIN_NUMBER`). After the first start, manage users from the **Admin tab** (add users, tick the tabs they can see, make admins). Keep `users.db` when you update the portal.
-
----
-
-## Security
-
-- Only numbers in the user list can request a code; denied attempts are logged
-- OTP: secure random code, expires in 5 minutes, works once, limited attempts, resend wait and hourly limit
-- Access is checked live on every request, per tab
-- All database values use bind variables (no SQL injection); numbers, Site IDs and dates are validated in the browser and on the server
-- Uploads are limited in size and type; searches are limited in rows
-- Secrets stay out of the repository (`config.py`, `users.db` and the audit log are in `.gitignore`)
-
----
-
-## Note
-
-This portal is built for an internal Data Warehouse and SMS gateway, so it needs your own Oracle databases and SMS gateway to run fully. The screenshots are from the working portal.
-
----
-
-## Author
-
-**Anamika Saha**, BI & Data Platform Engineer
+- Set start time `00:00` and end time `23:59` to cover a full day.
+- MSISDN format is `88015XXXXXXXX`.
+- Batch file should be a plain `.txt` with one value per line.
+- LAC and CELL are zero-padded automatically to build the CGI: `470 + 04 + LAC(5) + CELL(5)`.
+- Large date ranges can be slow. Split them into smaller ranges.
